@@ -11,12 +11,28 @@ struct ContentView: View {
     @State private var users = [User]()
     
     var body: some View {
-        List(users, id: \.id) {
-                Text($0.name)
-
-        }
-        .task {
-            await loadData()
+        NavigationStack {
+            List {
+                ForEach(users) { user in
+                    NavigationLink(destination: DetailView(user: user)) {
+                        VStack(alignment: .leading) {
+                            Text(user.name)
+                                .font(.headline)
+                            
+                            Text(user.isActive ? "Active" : "Inactive")
+                                .foregroundColor(user.isActive ? .green : .red)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                
+            }
+            .task {
+                if users.isEmpty {
+                    await loadData()
+                }
+            }
+            .navigationTitle("Friend Face")
         }
     }
     
